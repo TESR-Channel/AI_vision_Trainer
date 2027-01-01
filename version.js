@@ -12,9 +12,23 @@
    (config.json, project.json, model.onnx metadata, START_HERE.md).    The data below is strict JSON (double quotes) so tools can read it too. */
 window.TESR_APP = {
   "name": "TESR AI Vision Web Trainer",
-  "version": "3.8.0",
-  "date": "2026-11-12",
+  "version": "3.9.0",
+  "date": "2027-01-01",
   "history": [
+    {
+      "v": "3.9.0",
+      "date": "2027-01-01",
+      "th": [
+        "แถบลิงก์ด้านบน: ไป Image Processing Lab หรือ ROI Studio ได้ในคลิกเดียว (เปิดแท็บใหม่ งานในหน้านี้ไม่หาย)",
+        "บอกวิธีทำ QC ชิ้นงานที่มีชิ้นเล็กข้างใน เช่น เทอร์มินอล + สกรู: เทรน 2 รอบ ได้ AI 2 ตัว",
+        "เตือนเมื่อใส่รูปเดียวกันไว้ 2 คลาส เพราะ AI จะเรียนผิด"
+      ],
+      "en": [
+        "Tools bar at the top: one click to Image Processing Lab or ROI Studio (opens a new tab, so your work here stays)",
+        "Explains how to check a part with small pieces inside, such as a terminal block and its screws: train two times, two AIs",
+        "Warns when the same photo is in two classes, because the AI then learns the wrong thing"
+      ]
+    },
     {
       "v": "3.8.0",
       "date": "2026-11-12",
