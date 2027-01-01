@@ -134,6 +134,7 @@ code{background:var(--soft);padding:2px 8px;border-radius:6px;font-size:13px}
 .mbox .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
 #lblCv{max-width:100%;border-radius:12px;background:#111;cursor:crosshair;display:block;touch-action:none;margin:0 auto}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}.step{width:25%}}
+@media(max-width:700px){.wrap{padding:16px 16px 60px}header{padding-top:54px}header .logo{height:60px}header h1{font-size:21px}}
 .verbadge{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 10px;border-radius:999px;
   font-size:12px;font-weight:500;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold);
   cursor:pointer;line-height:1.6}
@@ -150,6 +151,54 @@ code{background:var(--soft);padding:2px 8px;border-radius:6px;font-size:13px}
 </style>
 </head>
 <body>
+<!-- ===== TESR Vision Tools bar: the same block in all three tools ===== -->
+<style>
+.tvt{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:7px 12px;
+  background:#0b0b0d;border-bottom:1px solid #2d2d2d;font-family:'Kanit','Noto Sans Thai',system-ui,sans-serif;
+  font-weight:400;line-height:1.25;overflow-x:auto}
+.tvt a,.tvt .here{display:flex;align-items:center;gap:9px;padding:6px 14px;border:1px solid #34343a;border-radius:9px;
+  background:#18181c;color:#e9e9ec;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.tvt a:hover,.tvt a:focus-visible{border-color:#d4af37;background:#232329;outline:none}
+.tvt .here{border-color:#d4af37;background:#2a2313}
+.tvt i{font-style:normal;font-size:17px}
+.tvt b{display:block;font-weight:600;font-size:13.5px}
+.tvt small{display:block;font-size:11.5px;color:#a9a9b2}
+.tvt .here small{color:#e6cc81}
+.tvt .ar{color:#927b49;font-size:15px;flex:0 0 auto}
+@media (max-width:820px){.tvt{justify-content:flex-start;gap:6px;padding:6px 8px}.tvt small{display:none}
+  .tvt a,.tvt .here{padding:6px 10px;gap:6px}.tvt b{font-size:13px}.tvt .ar{font-size:12px}}
+@media (max-width:480px){.tvt i{display:none}.tvt a,.tvt .here{padding:6px 8px}.tvt b{font-size:12px}.tvt{gap:4px}}
+</style>
+<nav class="tvt" id="tvt" aria-label="TESR Vision Tools"></nav>
+<script>
+/* window.tvtLang('th'|'en') redraws the bar; each tool calls it when its language changes.
+   Links open in a new tab, so unsaved work in this tool stays where it is. */
+(function(){
+  var HERE = 'train';
+  var TOOLS = [
+    {id:'lab', url:'https://tesr-channel.github.io/image_processing_lab/', ic:'\ud83c\udf9b', name:'Image Processing',
+     th:'ปรับภาพด้วย OpenCV ไม่ใช้ AI', en:'Tune OpenCV, no AI'},
+    {id:'train', url:'https://tesr-channel.github.io/AI_vision_Trainer/', ic:'\ud83e\udde0', name:'AI Vision Trainer',
+     th:'ถ่ายรูป ตีกรอบ เทรน AI', en:'Photos, boxes, train an AI'},
+    {id:'roi', url:'https://tesr-channel.github.io/AI_ROI_Designer/', ic:'\ud83c\udfaf', name:'ROI Studio',
+     th:'วางจุดตรวจ นับ วัด OK / NG', en:'Areas, counting, OK / NG'}
+  ];
+  window.tvtUrl = function(id, lang){
+    for (var i = 0; i < TOOLS.length; i++) if (TOOLS[i].id === id) return TOOLS[i].url + (lang ? '?lang=' + lang : '');
+  };
+  window.tvtLang = function(lang){
+    lang = lang === 'en' ? 'en' : 'th';
+    document.getElementById('tvt').innerHTML = TOOLS.map(function(x){
+      var body = '<i aria-hidden="true">' + x.ic + '</i><span><b>' + x.name + '</b><small>' + x[lang] + '</small></span>';
+      return x.id === HERE ? '<span class="here" aria-current="page">' + body + '</span>'
+        : '<a href="' + tvtUrl(x.id, lang) + '" target="_blank" rel="noopener">' + body + '</a>';
+    }).join('<span class="ar" aria-hidden="true">\u2192</span>');
+    var links = document.querySelectorAll('a[data-tool]');
+    for (var i = 0; i < links.length; i++) links[i].href = tvtUrl(links[i].getAttribute('data-tool'), lang);
+  };
+  tvtLang('th');
+})();
+</script>
 <div class="wrap">
   <header>
     <img src="./logo.png" alt="TESR" class="logo">
@@ -229,6 +278,11 @@ code{background:var(--soft);padding:2px 8px;border-radius:6px;font-size:13px}
       <button class="gold" onclick="addClass()">+ Add Class</button>
       <button class="quiet" onclick="addBackground()" title="Empty scene, hands, things to ignore - no boxes">+ Background (what to ignore)</button>
     </div>
+    <div class="note" id="twoAiTip" style="display:none"><b>Small pieces inside a part?</b> For example screws in a terminal block.
+      Train <b>two times</b>, one AI each, because one photo holds only one class here.<br>
+      <b>1.</b> Class <code>terminal</code>: one box around the whole part &rarr; Train &rarr; Send to ROI Studio &rarr; Save Project<br>
+      <b>2.</b> Press <b>&#9986; Crop boxes</b> &rarr; new project &rarr; class <code>screw</code>: one box on each screw &rarr; Train &rarr; Send to ROI Studio</div>
+    <div class="msg err" id="dupWarn" style="display:none"></div>
     <div id="clsList" style="margin-top:16px"></div>
   </div>
 
@@ -583,12 +637,14 @@ applyTheme(th);
 /* ============ language (English primary, Thai available) ============ */
 /* Thai strings live in i18n.js (window.TH). If it fails to load, the page stays English. */
 let LANG = 'en'; try{LANG = localStorage.getItem('tesr_lang') || 'en'}catch(e){}
+{ const q = new URLSearchParams(location.search).get('lang');      // a link from another TESR tool keeps the language
+  if (q === 'th' || q === 'en'){ LANG = q; try{localStorage.setItem('tesr_lang', q)}catch(e){} } }
 function t(en, th2){ return (LANG === 'th' && th2) ? th2 : en; }
 /* a Thai string or function from i18n.js (undefined if missing -> t() falls back to English) */
 function T(key, ...args){ const v = window.TH && window.TH[key]; return typeof v === 'function' ? v(...args) : v; }
 const I18N_IDS = ['hdTag','hwSub','taskSub','tdP','tcP','clsSub','capTip','augSub','augHint',
                   'trainSub','testSub','gatesHint','detHint','expNote','lblSub','lblMulti','projNote',
-                  'multiHint','onnxHint',
+                  'multiHint','onnxHint','twoAiTip',
                   'btnCrop','cropTitle','cropSub','cropClsLbl','cropPadLbl','cropPadHint','cropNewBtn','cropBgLbl',
                   'cropZipBtn','cropCloseBtn','cropWarn','cropSaveStart','cropNoSave','cropBack',
                   'btnPhotos','btnPhotos2','phTitle','phSub','phDownH','phPickLbl','phAll','phNone','phAugLbl','phDownBtn',
@@ -596,6 +652,8 @@ const I18N_IDS = ['hdTag','hwSub','taskSub','tdP','tcP','clsSub','capTip','augSu
                   'phMergeHint','phClose'];
 function applyLang(){
   const TH = window.TH || {};
+  document.documentElement.lang = LANG;
+  tvtLang(LANG);
   document.getElementById('langBtn').textContent =
     LANG === 'th' ? '\ud83c\udf10 EN' : '\ud83c\udf10 \u0e44\u0e17\u0e22';
   for (const id of I18N_IDS){
@@ -824,8 +882,33 @@ function renderPending(){
       ).join('')}</div>
     </div>`;
 }
+/* the same photo in two object classes: each copy shows boxes of one class only, so the AI
+   is told the other part is "nothing" - it learns to miss both */
+function sharedPhotos(){
+  if (task !== 'detect') return null;
+  const seen = new Map();
+  let n = 0, pair = null;
+  for (const c of classes){
+    if (bgCls(c)) continue;
+    for (const e of c.examples){
+      if (e.aug) continue;
+      const o = seen.get(e.thumb);
+      if (o === undefined) seen.set(e.thumb, c.name);
+      else if (o !== c.name){ n++; pair = pair || [o, c.name]; }
+    }
+  }
+  return n ? {n, pair} : null;
+}
+function renderTwoAi(){
+  const dup = sharedPhotos(), w = document.getElementById('dupWarn');
+  document.getElementById('twoAiTip').style.display = task === 'detect' && !pending.length ? '' : 'none';
+  w.style.display = dup ? '' : 'none';
+  if (dup) w.innerHTML = t(`${dup.n} photos are in both <b>${dup.pair[0]}</b> and <b>${dup.pair[1]}</b>. One photo holds the boxes of one class only, so the AI learns to ignore the other one. Use two projects instead (steps above).`,
+    `มี ${dup.n} รูปที่อยู่ทั้งในคลาส <b>${dup.pair[0]}</b> และ <b>${dup.pair[1]}</b> · รูป 1 รูปเก็บกรอบได้คลาสเดียว AI จะเรียนว่าอีกคลาสคือ "ไม่มีอะไร" · ให้แยกเป็น 2 โปรเจกต์แทน (ดูขั้นตอนด้านบน)`);
+}
 function renderClasses(){
   try { syncShapeHint(); } catch (e) {}
+  renderTwoAi();
   document.getElementById('newCls').placeholder = pending.length
     ? t('Part class name, e.g. screw', T('pendPlaceholder')) : 'Class name, e.g. jetson_board';
   document.getElementById('clsList').innerHTML = renderPending() + classes.map(c => {

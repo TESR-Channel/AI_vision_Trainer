@@ -1,7 +1,17 @@
 # Changelog - TESR AI Vision Web Trainer
 
-Current version: **v3.8.0** (2026-11-12). Also shown on the web page (click the version badge).
+Current version: **v3.9.0** (2027-01-01). Also shown on the web page (click the version badge).
 Generated from `version.js` by `tools/build_edge_files.py` - edit version.js, not this file.
+
+## v3.9.0 - 2027-01-01
+
+- Tools bar at the top: one click to Image Processing Lab or ROI Studio (opens a new tab, so your work here stays)
+- Explains how to check a part with small pieces inside, such as a terminal block and its screws: train two times, two AIs
+- Warns when the same photo is in two classes, because the AI then learns the wrong thing
+
+- แถบลิงก์ด้านบน: ไป Image Processing Lab หรือ ROI Studio ได้ในคลิกเดียว (เปิดแท็บใหม่ งานในหน้านี้ไม่หาย)
+- บอกวิธีทำ QC ชิ้นงานที่มีชิ้นเล็กข้างใน เช่น เทอร์มินอล + สกรู: เทรน 2 รอบ ได้ AI 2 ตัว
+- เตือนเมื่อใส่รูปเดียวกันไว้ 2 คลาส เพราะ AI จะเรียนผิด
 
 ## v3.8.0 - 2026-11-12
 

@@ -2,6 +2,9 @@
    If this file fails to load, the page simply stays in English. */
 window.TH = {
   /* static blocks, keyed by element id */
+  twoAiTip: '<b>ในชิ้นงานมีชิ้นเล็กอยู่ข้างใน?</b> เช่น สกรูในเทอร์มินอล ให้เทรน <b>2 รอบ</b> ได้ AI รอบละ 1 ตัว เพราะที่นี่รูป 1 รูปเก็บได้คลาสเดียว<br>'
+    + '<b>1.</b> คลาส <code>terminal</code>: ตีกรอบเดียวรอบชิ้นงานทั้งชิ้น &rarr; Train &rarr; Send to ROI Studio &rarr; Save Project<br>'
+    + '<b>2.</b> กด <b>&#9986; ตัดรูปตามกรอบ</b> &rarr; เริ่มโปรเจกต์ใหม่ &rarr; คลาส <code>screw</code>: ตีกรอบสกรูทุกตัว &rarr; Train &rarr; Send to ROI Studio',
   hdTag: 'เทรน AI จำแนก/ตรวจจับภาพได้ทั้งหมดในเบราว์เซอร์ — ไม่ต้องติดตั้งอะไร และรูปของคุณไม่ออกจากเครื่องนี้',
   hwSub: 'การเทรนรันในเบราว์เซอร์บนเครื่องนี้เลย ความเร็วจึงขึ้นกับสเปกเครื่อง',
   taskSub: 'อยากให้ AI ทำอะไร? สลับได้ตลอดเวลา — รูปที่เก็บไว้ไม่หาย',
